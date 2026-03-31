@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>성적 시뮬레이션 대시보드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        .gauge-container { position: relative; width: 280px; height: 140px; overflow: hidden; }
+        .gauge-bg { fill: none; stroke: #e2e8f0; stroke-width: 22; }
+        .gauge-fill { fill: none; stroke-width: 22; stroke-linecap: round; transition: stroke-dasharray 0.6s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.6s ease; }
+        
+        /* 커스텀 슬라이더 스타일 */
+        input[type=range] { -webkit-appearance: none; background: transparent; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; cursor: pointer; background: #e2e8f0; border-radius: 4px; }
+        input[type=range]::-webkit-slider-thumb { height: 22px; width: 22px; border-radius: 50%; background: #4f46e5; cursor: pointer; -webkit-appearance: none; margin-top: -7px; border: 3px solid white; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); transition: transform 0.2s; }
+        input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+    <div class="max-w-6xl mx-auto">
+        <!-- 헤더 섹션 -->
+        <header class="mb-10 text-center">
+            <div class="inline-block bg-indigo-100 text-indigo-700 px-4 py-1 rounded-full text-sm font-bold mb-3">전학공 연수용 시연 대시보드</div>
+            <h1 class="text-4xl font-black text-slate-800 tracking-tight">🎯 성적 목표 도달 시뮬레이터</h1>
+            <p class="text-slate-500 mt-3 text-lg">반영 비율: <span class="font-bold text-slate-700">중간(40%)</span> | <span class="font-bold text-slate-700">수행(20%)</span> | <span class="font-bold text-slate-700">기말(40%)</span></p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- 왼쪽: 입력 제어판 (4칸) -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-white p-8 rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100">
+                    <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center">
+                        <span class="w-2 h-6 bg-indigo-500 rounded-full mr-3"></span>데이터 입력
+                    </h2>
+                    
+                    <div class="mb-8">
+                        <label class="block text-sm font-bold text-slate-600 mb-3">분석 과목</label>
+                        <select id="subjectSelect" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/20 outline-none transition-all font-bold text-slate-700 appearance-none">
+                            <option value="국어">국어 (샘플 데이터)</option>
+                            <option value="수학">수학 (샘플 데이터)</option>
+                            <option value="영어">영어 (샘플 데이터)</option>
+                            <option value="과학">과학 (샘플 데이터)</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-10">
+                        <!-- 중간고사 -->
+                        <div>
+                            <div class="flex justify-between items-end mb-3">
+                                <label class="text-sm font-bold text-slate-700">중간고사 <span class="text-indigo-500">(40%)</span></label>
+                                <div class="text-right">
+                                    <span id="midVal" class="text-2xl font-black text-indigo-600">0</span><span class="text-slate-400 font-bold ml-1">/100</span>
+                                </div>
+                            </div>
+                            <input type="range" id="midInput" min="0" max="100" value="0" class="w-full">
+                            <div id="midWeighted" class="text-xs text-slate-400 mt-2 font-medium">실반영 점수: 0.0점</div>
+                        </div>
+
+                        <!-- 수행평가 -->
+                        <div>
+                            <div class="flex justify-between items-end mb-3">
+                                <label class="text-sm font-bold text-slate-700">수행평가 <span class="text-indigo-500">(20%)</span></label>
+                                <div class="text-right">
+                                    <span id="perfVal" class="text-2xl font-black text-indigo-600">0</span><span class="text-slate-400 font-bold ml-1">/100</span>
+                                </div>
+                            </div>
+                            <input type="range" id="perfInput" min="0" max="100" value="0" class="w-full">
+                            <div id="perfWeighted" class="text-xs text-slate-400 mt-2 font-medium">실반영 점수: 0.0점</div>
+                        </div>
+
+                        <!-- 기말고사 -->
+                        <div>
+                            <div class="flex justify-between items-end mb-3">
+                                <label class="text-sm font-bold text-slate-700">기말고사 <span class="text-indigo-500">(40%)</span></label>
+                                <div class="text-right">
+                                    <span id="finalVal" class="text-2xl font-black text-indigo-600">0</span><span class="text-slate-400 font-bold ml-1">/100</span>
+                                </div>
+                            </div>
+                            <input type="range" id="finalInput" min="0" max="100" value="0" class="w-full">
+                            <div id="finalWeighted" class="text-xs text-slate-400 mt-2 font-medium">실반영 점수: 0.0점</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오른쪽: 결과 대시보드 (8칸) -->
+            <div class="lg:col-span-8 space-y-6">
+                <div class="bg-white p-10 rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 flex flex-col md:flex-row items-center justify-between">
+                    <!-- 게이지 차트 섹션 -->
+                    <div class="flex flex-col items-center">
+                        <div class="gauge-container scale-110 md:scale-125">
+                            <svg viewBox="0 0 200 100">
+                                <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" />
+                                <path id="gaugeFill" class="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" stroke-dasharray="0 251.2" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-end pb-3">
+                                <span id="totalScore" class="text-6xl font-black text-slate-800 tabular-nums">0.0</span>
+                                <span class="text-xs text-slate-400 font-black uppercase tracking-widest mt-1">Total Score</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 등급 표시 섹션 -->
+                    <div class="flex flex-col items-center mt-12 md:mt-0 px-10">
+                        <div id="gradeBadge" class="w-40 h-40 rounded-full flex items-center justify-center text-8xl font-black text-white shadow-2xl transition-all duration-500 transform hover:rotate-6">
+                            -
+                        </div>
+                        <div class="mt-6 text-center">
+                            <p id="gradeText" class="text-2xl font-black text-slate-700">점수를 조정하세요</p>
+                            <p class="text-slate-400 text-sm font-bold mt-1">성취도 기준 등급</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 분석 피드백 카드 -->
+                <div id="analysisCard" class="p-8 rounded-3xl shadow-lg transition-colors duration-500 border-l-[12px]">
+                    <div class="flex items-start">
+                        <div class="bg-white/20 p-3 rounded-2xl mr-5">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-black text-white mb-2">선생님을 위한 상담 가이드</h3>
+                            <div id="analysisMsg" class="text-white/90 text-lg font-medium leading-relaxed">
+                                점수 데이터를 입력하면 분석 엔진이 가동됩니다.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 등급 기준 안내 -->
+                <div class="grid grid-cols-5 gap-2">
+                    <div class="bg-white p-3 rounded-xl text-center border-b-4 border-emerald-500"><span class="block text-xs font-bold text-slate-400">90↑</span><span class="font-black text-emerald-600">A</span></div>
+                    <div class="bg-white p-3 rounded-xl text-center border-b-4 border-blue-500"><span class="block text-xs font-bold text-slate-400">80↑</span><span class="font-black text-blue-600">B</span></div>
+                    <div class="bg-white p-3 rounded-xl text-center border-b-4 border-amber-500"><span class="block text-xs font-bold text-slate-400">70↑</span><span class="font-black text-amber-600">C</span></div>
+                    <div class="bg-white p-3 rounded-xl text-center border-b-4 border-orange-500"><span class="block text-xs font-bold text-slate-400">60↑</span><span class="font-black text-orange-600">D</span></div>
+                    <div class="bg-white p-3 rounded-xl text-center border-b-4 border-rose-500"><span class="block text-xs font-bold text-slate-400">60↓</span><span class="font-black text-rose-600">E</span></div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-16 text-center">
+            <p class="text-slate-400 text-sm font-bold uppercase tracking-widest">PLC Data Visualization Project &copy; 2024</p>
+        </footer>
+    </div>
+
+    <script>
+        const weights = { mid: 0.4, perf: 0.2, final: 0.4 };
+
+        // 선생님이 제공한 엑셀 샘플 데이터를 초기값으로 매핑
+        const initialData = {
+            "국어": { mid: 85, perf: 90, final: 90 },
+            "수학": { mid: 70, perf: 100, final: 80 },
+            "영어": { mid: 92, perf: 95, final: 95 },
+            "과학": { mid: 65, perf: 75, final: 80 }
+        };
+
+        const dom = {
+            subject: document.getElementById('subjectSelect'),
+            mid: document.getElementById('midInput'),
+            perf: document.getElementById('perfInput'),
+            final: document.getElementById('finalInput'),
+            midV: document.getElementById('midVal'),
+            perfV: document.getElementById('perfVal'),
+            finalV: document.getElementById('finalVal'),
+            midW: document.getElementById('midWeighted'),
+            perfW: document.getElementById('perfWeighted'),
+            finalW: document.getElementById('finalWeighted'),
+            total: document.getElementById('totalScore'),
+            badge: document.getElementById('gradeBadge'),
+            text: document.getElementById('gradeText'),
+            gauge: document.getElementById('gaugeFill'),
+            analysis: document.getElementById('analysisMsg'),
+            card: document.getElementById('analysisCard')
+        };
+
+        function update() {
+            const m = parseInt(dom.mid.value);
+            const p = parseInt(dom.perf.value);
+            const f = parseInt(dom.final.value);
+            
+            const mw = m * weights.mid;
+            const pw = p * weights.perf;
+            const fw = f * weights.final;
+            const score = (mw + pw + fw).toFixed(1);
+            
+            dom.midV.innerText = m;
+            dom.perfV.innerText = p;
+            dom.finalV.innerText = f;
+            dom.midW.innerText = `실반영: ${mw.toFixed(1)}점`;
+            dom.perfW.innerText = `실반영: ${pw.toFixed(1)}점`;
+            dom.finalW.innerText = `실반영: ${fw.toFixed(1)}점`;
+            dom.total.innerText = score;
+
+            let grade, color, msg, cardColor;
+            const numScore = parseFloat(score);
+
+            if (numScore >= 90) {
+                grade = 'A'; color = '#10b981'; cardColor = '#059669';
+                msg = "현재 **A등급**입니다. 매우 안정적인 성취도를 보이고 있습니다. 현재의 학습 습관을 유지하도록 격려해주세요.";
+            } else if (numScore >= 80) {
+                grade = 'B'; color = '#3b82f6'; cardColor = '#2563eb';
+                msg = `**A등급**까지 단 **${(90 - numScore).toFixed(1)}점** 부족합니다. 기말고사에서 조금만 더 집중하면 충분히 역전 가능합니다.`;
+            } else if (numScore >= 70) {
+                grade = 'C'; color = '#f59e0b'; cardColor = '#d97706';
+                msg = `**B등급** 진입을 위해 **${(80 - numScore).toFixed(1)}점**이 더 필요합니다. 수행평가에서 감점을 줄이는 전략이 필요해 보입니다.`;
+            } else if (numScore >= 60) {
+                grade = 'D'; color = '#f97316'; cardColor = '#ea580c';
+                msg = `성취도 향상이 필요한 시점입니다. **C등급**까지 **${(70 - numScore).toFixed(1)}점** 남았습니다. 오답 노트 활용을 권장하세요.`;
+            } else {
+                grade = 'E'; color = '#ef4444'; cardColor = '#dc2626';
+                msg = "기초 학력 보충이 시급합니다. 학생과의 심층 상담을 통해 학습 저해 요인을 파악하고 맞춤형 지도를 시작해주세요.";
+            }
+
+            dom.badge.innerText = grade;
+            dom.badge.style.backgroundColor = color;
+            dom.text.innerText = `${grade}등급 (성취도 수준)`;
+            dom.text.style.color = color;
+            dom.analysis.innerHTML = msg.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white underline decoration-white/30 underline-offset-4">$1</strong>');
+            dom.card.style.backgroundColor = cardColor;
+            dom.card.style.borderColor = color;
+
+            // 게이지 갱신 (반원 둘레 약 251.2)
+            const dash = (numScore / 100) * 251.2;
+            dom.gauge.setAttribute('stroke-dasharray', `${dash} 251.2`);
+            dom.gauge.setAttribute('stroke', color);
+        }
+
+        dom.subject.addEventListener('change', (e) => {
+            const data = initialData[e.target.value];
+            dom.mid.value = data.mid;
+            dom.perf.value = data.perf;
+            dom.final.value = data.final;
+            update();
+        });
+
+        [dom.mid, dom.perf, dom.final].forEach(input => input.addEventListener('input', update));
+
+        window.onload = () => {
+            const data = initialData["국어"];
+            dom.mid.value = data.mid;
+            dom.perf.value = data.perf;
+            dom.final.value = data.final;
+            update();
+        };
+    </script>
+</body>
+</html>
